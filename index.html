@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Cyber Defenders – Adaptive Learning Prototype</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #050816;
+      color: #f5f5f5;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+
+    .game-container {
+      max-width: 900px;
+      width: 100%;
+      margin: 24px;
+      background: #0b1020;
+      border-radius: 16px;
+      box-shadow: 0 0 30px rgba(0,0,0,0.6);
+      padding: 24px 24px 32px;
+      box-sizing: border-box;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .george-avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #7CFC00, #006400);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+    }
+
+    .title-block h1 {
+      margin: 0;
+      font-size: 1.8rem;
+    }
+
+    .title-block p {
+      margin: 4px 0 0;
+      color: #c7c7d9;
+      font-size: 0.95rem;
+    }
+
+    .george-dialogue {
+      background: #11162a;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      border-left: 4px solid #7CFC00;
+      font-size: 0.98rem;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+      color: #c7c7d9;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #151a30;
+      border: 1px solid #2b3250;
+      font-size: 0.8rem;
+    }
+
+    .badge span {
+      font-size: 1rem;
+    }
+
+    .question-card {
+      background: #11162a;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .question-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+      color: #a9a9c5;
+    }
+
+    .question-text {
+      font-size: 1rem;
+      margin-bottom: 12px;
+    }
+
+    .learning-aids {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .aid-button {
+      border-radius: 999px;
+      border: 1px solid #2b3250;
+      background: #151a30;
+      color: #e5e5ff;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .aid-button:hover {
+      background: #1d2340;
+      transform: translateY(-1px);
+    }
+
+    .aid-button.active {
+      background: #27305a;
+      border-color: #7CFC00;
+    }
+
+    .aid-content {
+      background: #151a30;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+      color: #dcdcf5;
+    }
+
+    .aid-diagram {
+      border: 1px dashed #7CFC00;
+      padding: 8px;
+      border-radius: 8px;
+      font-family: "Fira Code", monospace;
+      font-size: 0.8rem;
+      white-space: pre-wrap;
+    }
+
+    .answers {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .answer-btn {
+      border-radius: 8px;
+      border: 1px solid #2b3250;
+      background: #151a30;
+      color: #f5f5ff;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s, border-color 0.15s;
+    }
+
+    .answer-btn:hover {
+      background: #1d2340;
+      transform: translateY(-1px);
+    }
+
+    .answer-btn.correct {
+      border-color: #7CFC00;
+      background: #182b18;
+    }
+
+    .answer-btn.incorrect {
+      border-color: #ff4d4f;
+      background: #2a1518;
+    }
+
+    .feedback {
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+    }
+
+    .feedback.correct {
+      color: #7CFC00;
+    }
+
+    .feedback.incorrect {
+      color: #ff8080;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .primary-btn {
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #7CFC00, #32cd32);
+      color: #050816;
+      padding: 8px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 0 12px rgba(124,252,0,0.4);
+      transition: transform 0.1s, box-shadow 0.1s, opacity 0.1s;
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 16px rgba(124,252,0,0.6);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.5;
+      cursor: default;
+      box-shadow: none;
+    }
+
+    .profile-panel {
+      margin-top: 20px;
+      background: #11162a;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+    }
+
+    .profile-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .profile-item {
+      background: #151a30;
+      border-radius: 8px;
+      padding: 8px;
+      border: 1px solid #2b3250;
+    }
+
+    .profile-item strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.8rem;
+      color: #c7c7ff;
+    }
+
+    .profile-bar {
+      height: 6px;
+      border-radius: 999px;
+      background: #222744;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .profile-bar-inner {
+      height: 100%;
+      background: linear-gradient(90deg, #7CFC00, #32cd32);
+      width: 0%;
+      transition: width 0.3s;
+    }
+
+    .small {
+      font-size: 0.8rem;
+      color: #a9a9c5;
+    }
+
+    @media (max-width: 600px) {
+      .game-container {
+        margin: 12px;
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <div class="header">
+      <div class="george-avatar" aria-hidden="true">🐉</div>
+      <div class="title-block">
+        <h1>Cyber Defenders: George’s Adaptive Lab</h1>
+        <p>George watches how you learn and adapts his mentoring style to match you.</p>
+      </div>
+    </div>
+
+    <div id="georgeDialogue" class="george-dialogue">
+      Welcome, Defender! I’ll quietly watch how you like to learn—then I’ll tailor my hints just for you.
+    </div>
+
+    <div class="status-bar">
+      <div>
+        <span class="badge">
+          <span>🧩</span> <span id="levelLabel">Level 1</span>
+        </span>
+        &nbsp;
+        <span class="badge">
+          <span>❓</span> <span id="questionLabel">Question 1 / 3</span>
+        </span>
+      </div>
+      <div>
+        <span class="badge">
+          <span>⭐</span> Score: <span id="scoreDisplay">0</span>
+        </span>
+      </div>
+    </div>
+
+    <div id="questionContainer" class="question-card"></div>
+
+    <div class="profile-panel">
+      <div><strong>George’s current read on your learning style</strong></div>
+      <div class="small">
+        This updates as you choose aids, answer questions, and interact with the lab.
+      </div>
+      <div class="profile-grid">
+        <div class="profile-item">
+          <strong>Visual</strong>
+          <span class="small">Diagrams, layouts, visual structure</span>
+          <div class="profile-bar"><div id="barVisual" class="profile-bar-inner"></div></div>
+        </div>
+        <div class="profile-item">
+          <strong>Verbal</strong>
+          <span class="small">Written explanations, stories, wording</span>
+          <div class="profile-bar"><div id="barVerbal" class="profile-bar-inner"></div></div>
+        </div>
+        <div class="profile-item">
+          <strong>Hands‑on</strong>
+          <span class="small">Trying things, experimenting, clicking</span>
+          <div class="profile-bar"><div id="barHandsOn" class="profile-bar-inner"></div></div>
+        </div>
+        <div class="profile-item">
+          <strong>Conceptual</strong>
+          <span class="small">Patterns, frameworks, “why it works”</span>
+          <div class="profile-bar"><div id="barConceptual" class="profile-bar-inner"></div></div>
+        </div>
+        <div class="profile-item">
+          <strong>Example‑driven</strong>
+          <span class="small">Samples, walkthroughs, model answers</span>
+          <div class="profile-bar"><div id="barExampleDriven" class="profile-bar-inner"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // -----------------------------
+    // Data: questions + aids
+    // -----------------------------
+    const questions = [
+      {
+        id: 1,
+        level: 1,
+        title: "Phishing email detection",
+        text: "You receive an email claiming your bank account will be closed unless you click a link and log in immediately. What is the safest action?",
+        answers: [
+          { id: "a", text: "Click the link and log in quickly to avoid account closure.", correct: false },
+          { id: "b", text: "Ignore the email and delete it without checking anything.", correct: false },
+          { id: "c", text: "Contact the bank using their official website or phone number to verify the message.", correct: true },
+          { id: "d", text: "Forward the email to all your contacts to warn them.", correct: false }
+        ],
+        aids: {
+          diagram: `
+[ Email ] ---> [ Suspicious? ]
+                 |        |
+               Yes       No
+                 |        |
+        [ Verify via official   ]
+        [ website / phone       ]
+          `,
+          explanation: "Phishing emails often use urgency and fear to trick you into clicking malicious links. Instead of trusting the email, you should independently contact the organisation using official channels.",
+          example: "Example: An email says 'Your PayPal account is locked. Click here to unlock.' Instead of clicking, you open your browser, type 'paypal.com' yourself, log in, and check for any alerts there.",
+          tryIt: "Imagine you’re teaching a friend: what simple rule would you give them for suspicious emails? Pick the answer that best matches that rule."
+        }
+      },
+      {
+        id: 2,
+        level: 1,
+        title: "Password strength",
+        text: "Which of the following is the strongest password for a personal account?",
+        answers: [
+          { id: "a", text: "Gemma123", correct: false },
+          { id: "b", text: "P@ssw0rd!", correct: false },
+          { id: "c", text: "t!ger-Lake_92!forest", correct: true },
+          { id: "d", text: "London2024", correct: false }
+        ],
+        aids: {
+          diagram: `
+Length ↑  +  Complexity ↑  =  Stronger password
+
+Short + simple  ->  ❌ Weak
+Long + mixed    ->  ✅ Strong
+          `,
+          explanation: "Strong passwords are long, unpredictable, and use a mix of words, symbols, and numbers. Simple substitutions like 'P@ssw0rd!' are widely known and easy for attackers to guess.",
+          example: "Example strong password pattern: three unrelated words + symbols + numbers, like 'river!Cloud_73?coffee'.",
+          tryIt: "Think: which option would be hardest for an attacker to guess with a computer trying billions of combinations?"
+        }
+      },
+      {
+        id: 3,
+        level: 1,
+        title: "Public Wi‑Fi safety",
+        text: "You’re using free public Wi‑Fi at a café. Which action is the safest?",
+        answers: [
+          { id: "a", text: "Logging into your online banking because the Wi‑Fi has a password.", correct: false },
+          { id: "b", text: "Accessing sensitive accounts only if the website uses HTTPS and ideally a VPN.", correct: true },
+          { id: "c", text: "Sharing the Wi‑Fi password with strangers so everyone can use it.", correct: false },
+          { id: "d", text: "Turning off your device’s firewall to improve connection speed.", correct: false }
+        ],
+        aids: {
+          diagram: `
+[ You ] --(Public Wi‑Fi)--> [ Internet ]
+          ^           ^
+          |           |
+       Possible   Safer with:
+      eavesdrop   HTTPS + VPN
+          `,
+          explanation: "Public Wi‑Fi can be monitored by others on the same network. Using HTTPS and, ideally, a VPN helps protect your data from being intercepted.",
+          example: "Example: You’re at an airport. You wait to do online banking until you’re on your mobile data or at home, or you use a trusted VPN.",
+          tryIt: "Imagine an attacker sitting in the same café. Which option makes it hardest for them to see anything useful?"
+        }
+      }
+    ];
+
+    // -----------------------------
+    // Learning profile
+    // -----------------------------
+    const learningProfile = {
+      visual: 0,
+      verbal: 0,
+      handsOn: 0,
+      conceptual: 0,
+      exampleDriven: 0
+    };
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let attemptsForCurrent = 0;
+    let answeredCurrent = false;
+
+    // -----------------------------
+    // Utility: update UI
+    // -----------------------------
+    function updateProfileBars() {
+      const maxScore = Math.max(
+        1,
+        learningProfile.visual,
+        learningProfile.verbal,
+        learningProfile.handsOn,
+        learningProfile.conceptual,
+        learningProfile.exampleDriven
+      );
+
+      const setBar = (id, value) => {
+        const el = document.getElementById(id);
+        const pct = (value / maxScore) * 100;
+        el.style.width = pct + "%";
+      };
+
+      setBar("barVisual", learningProfile.visual);
+      setBar("barVerbal", learningProfile.verbal);
+      setBar("barHandsOn", learningProfile.handsOn);
+      setBar("barConceptual", learningProfile.conceptual);
+      setBar("barExampleDriven", learningProfile.exampleDriven);
+    }
+
+    function getDominantStyle() {
+      const entries = Object.entries(learningProfile);
+      entries.sort((a, b) => b[1] - a[1]);
+      const [style, value] = entries[0];
+      if (value === 0) return null;
+      return style;
+    }
+
+    function styleLabel(styleKey) {
+      switch (styleKey) {
+        case "visual": return "visual";
+        case "verbal": return "verbal";
+        case "handsOn": return "hands‑on";
+        case "conceptual": return "conceptual";
+        case "exampleDriven": return "example‑driven";
+        default: return "mixed";
+      }
+    }
+
+    function updateGeorgeDialogue(baseMessage = null) {
+      const dialogueEl = document.getElementById("georgeDialogue");
+      const dominant = getDominantStyle();
+
+      if (!dominant) {
+        dialogueEl.textContent = baseMessage || "I’m watching how you explore, Defender. Try any aids that look helpful—I’ll adapt as we go.";
+        return;
+      }
+
+      const label = styleLabel(dominant);
+      let adaptiveHint = "";
+
+      if (dominant === "visual") {
+        adaptiveHint = "I’ve noticed diagrams and layouts seem to click for you. I’ll keep giving you more visual structure.";
+      } else if (dominant === "verbal") {
+        adaptiveHint = "You seem to connect well with explanations and wording. I’ll keep things clear and well‑phrased for you.";
+      } else if (dominant === "handsOn") {
+        adaptiveHint = "You learn brilliantly by doing. I’ll keep nudging you towards interactive, try‑it‑yourself challenges.";
+      } else if (dominant === "conceptual") {
+        adaptiveHint = "You’re great at spotting patterns and the ‘why’ behind things. I’ll keep highlighting the bigger picture.";
+      } else if (dominant === "exampleDriven") {
+        adaptiveHint = "Examples and walkthroughs seem to help things click. I’ll keep giving you concrete models to learn from.";
+      }
+
+      if (baseMessage) {
+        dialogueEl.textContent = baseMessage + " " + adaptiveHint;
+      } else {
+        dialogueEl.textContent = adaptiveHint;
+      }
+    }
+
+    // -----------------------------
+    // Render question
+    // -----------------------------
+    function renderQuestion() {
+      const container = document.getElementById("questionContainer");
+      const q = questions[currentQuestionIndex];
+      attemptsForCurrent = 0;
+      answeredCurrent = false;
+
+      document.getElementById("levelLabel").textContent = `Level ${q.level}`;
+      document.getElementById("questionLabel").textContent = `Question ${currentQuestionIndex + 1} / ${questions.length}`;
+      document.getElementById("scoreDisplay").textContent = score;
+
+      container.innerHTML = "";
+
+      const metaDiv = document.createElement("div");
+      metaDiv.className = "question-meta";
+      metaDiv.innerHTML = `
+        <span>${q.title}</span>
+        <span>George is observing your choices…</span>
+      `;
+      container.appendChild(metaDiv);
+
+      const textDiv = document.createElement("div");
+      textDiv.className = "question-text";
+      textDiv.textContent = q.text;
+      container.appendChild(textDiv);
+
+      // Learning aids
+      const aidsDiv = document.createElement("div");
+      aidsDiv.className = "learning-aids";
+
+      const aidTypes = [
+        { key: "diagram", label: "Diagram", icon: "📊", profileKey: "visual" },
+        { key: "explanation", label: "Explanation", icon: "📖", profileKey: "verbal" },
+        { key: "example", label: "Example", icon: "🧪", profileKey: "exampleDriven" },
+        { key: "tryIt", label: "Try it", icon: "🕹️", profileKey: "handsOn" }
+      ];
+
+      const aidContentDiv = document.createElement("div");
+      aidContentDiv.className = "aid-content";
+      aidContentDiv.style.display = "none";
+
+      aidTypes.forEach(aid => {
+        const btn = document.createElement("button");
+        btn.className = "aid-button";
+        btn.innerHTML = `<span>${aid.icon}</span> ${aid.label}`;
+        btn.addEventListener("click", () => {
+          // Track preference
+          learningProfile[aid.profileKey] += 1;
+          updateProfileBars();
+
+          // Show content
+          const content = q.aids[aid.key];
+          aidContentDiv.style.display = "block";
+          aidContentDiv.innerHTML = "";
+
+          if (aid.key === "diagram") {
+            const pre = document.createElement("div");
+            pre.className = "aid-diagram";
+            pre.textContent = content.trim();
+            aidContentDiv.appendChild(pre);
+          } else {
+            aidContentDiv.textContent = content;
+          }
+
+          // Visual active state
+          document.querySelectorAll(".aid-button").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+
+          updateGeorgeDialogue();
+        });
+        aidsDiv.appendChild(btn);
+      });
+
+      container.appendChild(aidsDiv);
+      container.appendChild(aidContentDiv);
+
+      // Answers
+      const answersDiv = document.createElement("div");
+      answersDiv.className = "answers";
+
+      const feedbackDiv = document.createElement("div");
+      feedbackDiv.className = "feedback";
+      feedbackDiv.textContent = "";
+
+      q.answers.forEach(ans => {
+        const btn = document.createElement("button");
+        btn.className = "answer-btn";
+        btn.textContent = ans.text;
+
+        btn.addEventListener("click", () => {
+          if (answeredCurrent) return; // lock after correct
+
+          attemptsForCurrent += 1;
+          learningProfile.handsOn += 0.5; // clicking/trying is hands-on behaviour
+          updateProfileBars();
+
+          if (ans.correct) {
+            btn.classList.add("correct");
+            feedbackDiv.className = "feedback correct";
+            feedbackDiv.textContent = attemptsForCurrent === 1
+              ? "Correct on your first try—nice work, Defender!"
+              : "Correct! You adapted and found the right answer.";
+
+            // Score: more for first-try
+            score += attemptsForCurrent === 1 ? 10 : 6;
+            document.getElementById("scoreDisplay").textContent = score;
+            answeredCurrent = true;
+
+            // Conceptual boost if they needed fewer aids (rough heuristic)
+            const aidsUsed = Object.values(learningProfile).reduce((a, b) => a + b, 0);
+            if (attemptsForCurrent === 1 && aidsUsed < 5) {
+              learningProfile.conceptual += 1;
+              updateProfileBars();
+            }
+
+            updateGeorgeDialogue("Nice reasoning on that one.");
+          } else {
+            btn.classList.add("incorrect");
+            feedbackDiv.className = "feedback incorrect";
+            feedbackDiv.textContent = "Not quite. Think about the underlying security principle and try again.";
+            updateGeorgeDialogue("Remember, I’m watching how you recover from mistakes—that’s part of how I learn about you.");
+          }
+        });
+
+        answersDiv.appendChild(btn);
+      });
+
+      container.appendChild(answersDiv);
+      container.appendChild(feedbackDiv);
+
+      // Controls
+      const controlsDiv = document.createElement("div");
+      controlsDiv.className = "controls";
+
+      const hintSpan = document.createElement("span");
+      hintSpan.className = "small";
+      hintSpan.textContent = "Tip: Try different aids—George uses them to understand your learning style.";
+
+      const nextBtn = document.createElement("button");
+      nextBtn.className = "primary-btn";
+      nextBtn.innerHTML = `Next <span>➡️</span>`;
+      nextBtn.disabled = currentQuestionIndex === questions.length - 1;
+
+      nextBtn.addEventListener("click", () => {
+        if (currentQuestionIndex < questions.length - 1) {
+          currentQuestionIndex += 1;
+          renderQuestion();
+          updateGeorgeDialogue("New scenario, new clues about how you learn. Let’s see what you do this time.");
+        }
+      });
+
+      controlsDiv.appendChild(hintSpan);
+      controlsDiv.appendChild(nextBtn);
+      container.appendChild(controlsDiv);
+
+      updateProfileBars();
+      updateGeorgeDialogue();
+    }
+
+    // -----------------------------
+    // Init
+    // -----------------------------
+    renderQuestion();
+  </script>
+</body>
+</html>
